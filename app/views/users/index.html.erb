@@ -1,0 +1,19 @@
+<h1>Users List</h1>
+<h4>current username:<%=current_user.name%></h4>
+<h4>current email:<%=current_user.email%></h4>
+<table>
+   <tr>
+    <th>Name</th>
+    <th colspan="2">Email</th>
+    <th>Chat now</th>
+   </tr>
+    <%@users.each do |val|%>
+        <%if val.email!=current_user.email%>
+            <tr>
+                <td><%=val.name%><td>
+                <td><%=val.email%></td>
+                <td><button>connect</button></td>
+            </tr>
+        <%end%>
+    <%end%>
+</table>
