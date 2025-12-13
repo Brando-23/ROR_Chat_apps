@@ -2,7 +2,8 @@ class MessagesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_user
   before_action :set_conversation
-
+  load_and_authorize_resource :conversation
+  
   def index
     @messages = @conversation.messages.order(:created_at)
     @message = Message.new
