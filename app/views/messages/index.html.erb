@@ -3,7 +3,7 @@
     <%= link_to "Back", users_path, class: "btn btn-outline-secondary" %>
   </div>
 
-  <div id="messages" class="p-3 mb-3 border rounded bg-light" style="height: 450px; overflow-y: auto; border-radius: 15px;">
+  <div id="messages" data-last-id="<%= @messages.last&.id || 0 %>"style="height: 450px; overflow-y: auto;">
     <% @messages.each do |msg| %>
       <% is_me = msg.sender_id == current_user.id %>
 
@@ -52,7 +52,7 @@
         <div class="modal-body">
           <% @messages.each do |msg| %>
             <% if msg.image.attached? %>
-              <%= image_tag msg.image, class: "img-fluid rounded-3", style: "max-height: 550px; max-width: 500px; object-fit: cover;" %>
+              <%= image_tag msg.image, class: "img-fluid rounded-3", style: "max-height: 550px; max-width: 450px; object-fit: cover;" %>
             <% end %>
           <% end %>
         </div>
@@ -71,3 +71,45 @@
   </div>
 
 </div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const messagesDiv = document.getElementById("messages");
+    if (!messagesDiv) return;
+
+    let lastMessageId = parseInt(messagesDiv.dataset.lastId);
+
+    function fetchNewMessages() {
+      fetch(window.location.pathname + "?after_id=" + lastMessageId)
+        .then(response => response.json())
+        .then(messages => {
+          messages.forEach(msg => {
+            const wrapper = document.createElement("div");
+            wrapper.className = "mb-3";
+
+            const isMe = msg.sender_id === <%= current_user.id %>;
+
+            wrapper.innerHTML = `
+              <div class="d-flex ${isMe ? 'justify-content-end' : 'justify-content-start'}">
+                <div class="${isMe ? 'bg-primary text-light' : 'bg-white'} p-2 rounded">
+                  <small><b>${isMe ? "You" : msg.sender_name}</b></small><br>
+                  ${msg.content}<br>
+                  <small class="text-muted">${msg.created_at}</small>
+                </div>
+              </div>
+            `;
+
+            messagesDiv.appendChild(wrapper);
+            lastMessageId = msg.id;
+            messagesDiv.dataset.lastId = lastMessageId;
+          });
+
+          if (messages.length > 0) {
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+          }
+        });
+    }
+
+    setInterval(fetchNewMessages, 3000);
+  });
+</script>
+

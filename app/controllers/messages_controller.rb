@@ -9,6 +9,24 @@ class MessagesController < ApplicationController
     @message = Message.new
 
     @receiver = @conversation.sender == current_user ? @conversation.receiver : @conversation.sender
+
+    #ajax for new messages
+    if params[:after_id].present?
+      @messages = @conversation.messages.where("id > ?", params[:after_id]).order(:created_at)
+
+      render json: @messages.map { |msg|
+        {
+          id: msg.id,
+          content: msg.content,
+          sender_id: msg.sender_id,
+          sender_name: msg.sender.name,
+          created_at: msg.created_at.strftime("%d %b %Y, %I:%M %p")
+        }
+      }
+    else
+    @messages = @conversation.messages.order(:created_at)
+    end
+
   end
 
   def create
@@ -18,6 +36,7 @@ class MessagesController < ApplicationController
     if @message.save
       redirect_to user_conversation_messages_path(@user, @conversation), notice: "Message sent"
     else
+      @messages = @conversation.messages.order(:created_at)
       render :index
     end
   end
