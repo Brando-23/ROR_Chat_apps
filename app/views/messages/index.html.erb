@@ -3,7 +3,8 @@
     <%= link_to "Back", users_path, class: "btn btn-outline-secondary" %>
   </div>
 
-  <div id="messages" class="p-3 mb-3 border rounded bg-light" style="height: 450px; overflow-y: auto; border-radius: 15px;">
+  <div id="messages"  data-conversation-id="<%= @conversation.id %>"style="height: 450px; overflow-y: auto;">
+    <input type="hidden" id="currentUserId" value="<%= current_user.id %>">
     <% @messages.each do |msg| %>
       <% is_me = msg.sender_id == current_user.id %>
 
@@ -24,13 +25,12 @@
           </small>
           <br>
 
-          <!-- Message content -->
           <% if msg.content.present? %>
             <span><%= msg.content %></span><br>
           <% end %>
           <% if msg.image.attached? %>
             <div class="mt-2">
-              <a href="#"><%= image_tag msg.image, class: "img-fluid rounded-3", style: "max-height: 200px; object-fit: cover;", data: { bs_toggle: "modal", bs_target: "#imagealert" } %></a>
+              <%= image_tag msg.image, class: "img-fluid rounded-3 chatimage", style: "max-height: 200px; cursor: pointer;", data: { image: url_for(msg.image) } %>
             </div>
           <% end %>
         </div>
@@ -43,25 +43,21 @@
 
   </div>
 
-  <div class="modal fade" id="imagealert" tabindex="-1" aria-hidden="true">
+  <div class="modal fade" id="imagealert">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <button type="button" class="btn btn-close btn-danger" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
-          <% @messages.each do |msg| %>
-            <% if msg.image.attached? %>
-              <%= image_tag msg.image, class: "img-fluid rounded-3", style: "max-height: 550px; max-width: 500px; object-fit: cover;" %>
-            <% end %>
-          <% end %>
+        <div class="modal-body text-center">
+          <img id="modalimage" class="img-fluid rounded-3" alt="Message Image">
         </div>
       </div>
     </div>
   </div>
 
   <div class="d-flex justify-content-center">
-    <%= form_with(model: @message, url: user_conversation_messages_path(@receiver, @conversation), local: true) do |form| %>
+    <%= form_with model: [@user, @conversation, @message],local: false,html: { multipart: true },id: "messageform" do |form| %>
       <div class="input-group mb-3">
         <%= form.text_area :content, class: "form-control", placeholder: "Message...", rows: 1, style: "resize:none; border-radius: 10px; max-width: 450px;" %>
         <%= form.file_field :image, class: "form-control", style: "max-width: 190px; border-radius: 10px;" %>
@@ -71,3 +67,5 @@
   </div>
 
 </div>
+
+

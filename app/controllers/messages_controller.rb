@@ -7,19 +7,17 @@ class MessagesController < ApplicationController
   def index
     @messages = @conversation.messages.order(:created_at)
     @message = Message.new
-
-    @receiver = @conversation.sender == current_user ? @conversation.receiver : @conversation.sender
   end
 
   def create
     @message = @conversation.messages.new(message_params)
     @message.sender = current_user
-
     if @message.save
-      redirect_to user_conversation_messages_path(@user, @conversation), notice: "Message sent"
-    else
+      head :ok
+    else 
       render :index
     end
+      
   end
 
   private
@@ -29,7 +27,8 @@ class MessagesController < ApplicationController
   end
 
   def set_conversation
-    @conversation = Conversation.find_by(id: params[:conversation_id]) ||Conversation.find_or_create_by(sender: current_user, receiver: @user)
+    @conversation =Conversation.between(current_user.id, @user.id).first ||Conversation.create(sender: current_user, receiver: @user)
+
   end
 
   def message_params
